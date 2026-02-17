@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أل عبد اللطيف الطرشوبي | الاختبار الطبي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --main-red: #b30000;
+            --dark-red-grad: linear-gradient(135deg, #4a0000 0%, #8b0000 50%, #b30000 100%);
+            --dot-color: #d1d5db;
+            --blob-color: #ffe4e6;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #ffffff;
+            background-image: radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+            background-size: 21px 21px; 
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* البراندنج في أطراف الصفحة */
+        .page-header {
+            position: fixed; top: 25px; width: 100%; padding: 0 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-sizing: border-box; z-index: 1000; pointer-events: none;
+        }
+        .brand-right { font-weight: 900; font-size: 18px; color: #4a0000; }
+        .brand-left { font-weight: 900; font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
+
+        /* الكارت الرئيسي */
+        .quiz-card {
+            background: #ffffff;
+            width: 92%; max-width: 650px; padding: 50px 40px;
+            border-radius: 40px; 
+            box-shadow: 0 40px 100px rgba(0,0,0,0.06);
+            border: 1px solid #f0f0f0;
+            position: relative; overflow: hidden; z-index: 10;
+        }
+
+        /* التصميم الجانبي الملون (Blobs) */
+        .quiz-card::before, .quiz-card::after {
+            content: ""; position: absolute; width: 150px; height: 150px;
+            background: var(--blob-color); filter: blur(30px); z-index: -1; opacity: 0.9;
+        }
+        .quiz-card::before { top: -50px; right: -50px; border-radius: 50%; }
+        .quiz-card::after { bottom: -50px; left: -50px; border-radius: 50%; background: #fff1f2; }
+
+        /* شريط التقدم النبضي */
+        .progress-glow-wrap { position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: #fafafa; }
+        .progress-glow-bar {
+            height: 100%; width: 0%; background: var(--dark-red-grad);
+            position: relative; transition: width 0.8s ease-in-out;
+        }
+
+        /* اللوجو الجديد (اليد والعلامة) */
+        .pharmacy-logo-svg { width: 80px; height: 80px; margin: 0 auto 20px; display: block; }
+
+        /* الأزرار */
+        .start-btn-red {
+            background: var(--dark-red-grad); color: #ffffff !important;
+            padding: 18px; border-radius: 50px; border: none; font-weight: 900;
+            font-size: 18px; cursor: pointer; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.4s; box-shadow: 0 10px 20px rgba(139, 0, 0, 0.2);
+        }
+        .start-btn-red:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(139, 0, 0, 0.3); }
+
+        .next-btn-matte {
+            background: #111111 !important; color: #ffffff !important; padding: 18px; border-radius: 50px;
+            border: none; font-weight: 900; font-size: 17px; cursor: pointer;
+            width: 100%; margin-top: 25px; display: none; align-items: center;
+            justify-content: center; gap: 10px; box-shadow: none !important;
+        }
+
+        input {
+            width: 100%; padding: 18px; border-radius: 16px; border: 1.5px solid #eee;
+            font-family: 'Tajawal'; font-size: 16px; text-align: center; box-sizing: border-box;
+        }
+
+        /* نمط الإجابات والـ Shake */
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        .ans-node {
+            background: var(--dark-red-grad); color: white;
+            min-height: 100px; display: flex; justify-content: center; align-items: center;
+            padding: 15px; border-radius: 22px; cursor: pointer;
+            font-weight: 700; font-size: 14px; text-align: center; 
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        }
+        .ans-node:hover {
+            transform: translateY(-10px) scale(1.05);
+            filter: brightness(1.1);
+            animation: slow-premium-shake 2s infinite;
+        }
+        @keyframes slow-premium-shake {
+            0%, 100% { transform: translateY(-10px) scale(1.05) rotate(0deg); }
+            25% { transform: translateY(-10px) scale(1.05) rotate(0.4deg); }
+            75% { transform: translateY(-10px) scale(1.05) rotate(-0.4deg); }
+        }
+
+        .ans-node.is-correct { background: #10b981 !important; pointer-events: none; transform: scale(1) !important; animation: none; }
+        .ans-node.is-wrong { background: #1a1a1a !important; pointer-events: none; transform: scale(1) !important; animation: heavy-shake 0.4s; }
+        @keyframes heavy-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(10px); } }
+
+        .explanation-box {
+            margin-top: 25px; background: #fffcfc; border-right: 6px solid #8b0000;
+            padding: 20px; border-radius: 12px; display: none; text-align: right;
+        }
+
+        .hidden { display: none !important; }
+        @media (max-width: 600px) { .answers-grid { grid-template-columns: 1fr; } .ans-node { min-height: 80px; } }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="brand-right">أل عبد اللطيف الطرشوبي</div>
+        <div class="brand-left">WHATSAPP TEAM</div>
+    </div>
+
+    <div class="quiz-card">
+        <div class="progress-glow-wrap"><div class="progress-glow-bar" id="p-bar"></div></div>
+
+        <!-- الخطوة 0: المقدمة (تختفي تماماً عند البدء) -->
+        <div id="step-0">
+            <svg class="pharmacy-logo-svg" viewBox="0 0 100 100">
+                <rect x="10" y="10" width="80" height="80" rx="20" fill="#b30000"/>
+                <path d="M30 75 Q50 85 70 75 Q75 65 65 60 L35 60 Q25 65 30 75" fill="white"/>
+                <rect x="44" y="25" width="12" height="30" fill="white" rx="2"/>
+                <rect x="35" y="34" width="30" height="12" fill="white" rx="2"/>
+            </svg>
+            <h2 style="color:#8b0000; font-weight:900; margin: 0;">الاختبار الطبي</h2>
+            <br>
+            <input type="text" id="user-n" placeholder="الاسم الكامل">
+            <input type="tel" id="user-p" placeholder="رقم الموبايل">
+            <br>
+            <button class="start-btn-red" onclick="startQuiz()">
+                <span>ابدأ التحدي</span>
+                <span style="font-size: 22px;">⬅️</span>
+            </button>
+        </div>
+
+        <!-- الخطوة 1: الأسئلة -->
+        <div id="step-1" class="hidden">
+            <h2 id="q-text" style="font-size: 18px; line-height: 1.5; color: #1a1a1a; text-align: center;"></h2>
+            <div class="answers-grid" id="ans-grid"></div>
+            <div id="why-box" class="explanation-box">
+                <strong style="color:#8b0000;">💡 السبب:</strong>
+                <p id="why-text" style="margin:8px 0 0 0; font-size:13px; color:#555;"></p>
+            </div>
+            <button id="next-btn" class="next-btn-matte" onclick="nextQuestion()">
+                <span>السؤال التالي</span>
+                <span>⬅️</span>
+            </button>
+        </div>
+    </div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwi66Cu32eM3POnFacv1EpyPTarGxmaPccEanQfFSGio10-RUTzz_gnId6AGwZVTQ/exec"; 
+
+    const database = [
+        { q: "ما هو الفرق مابين ديكلاك أقراص وكتافالم أقراص من حيث نوع المادة وسرعة المفعول؟", options: ["ديكلاك ديكلوفين صوديوم امتصاصه أبطأ ويدوم طويلاً للمزمن، أما كتافلام بوتاسيوم أسرع للحالات الحادة.", "كتافلام ديكلوفين صوديوم امتصاصه أبطأ للحالات المزمنة، وديكلاك بوتاسيوم أسرع لوجع الأسنان.", "كلا الصنفين يحتويان على نفس المادة تماماً والفرق الوحيد في الشركة المصنعة والتركيز الدوائي.", "ديكلاك يستخدم فقط للأطفال تحت سن 12 عاماً، وكتافلام مخصص فقط لكبار السن والرياضيين."], correct: 0, why: "ديكلاك (صوديوم) امتصاصه أبطأ ويدوم طويلاً للعظام، أما كتافلام (بوتاسيوم) امتصاصه أسرع للحالات الحادة." },
+        { q: "كم يحتاج مريض السكر للانتظار بعد حقن أنسولين 'أكترابيد' قبل البدء في الأكل؟", options: ["يجب الانتظار من 30 إلى 60 دقيقة كاملة لأن مفعوله يبدأ ببطء تدريجياً داخل الجسم.", "يمكن تناول الوجبة فور الحقن مباشرة لأن مفعوله يبدأ خلال 5 دقائق فقط من الحقن.", "يجب الانتظار لمدة ساعتين كاملتين لضمان وصول الأنسولين للدورة الدموية والعمل بشكل فعال.", "لا يشترط وقت معين، فيمكن الحقن قبل أو بعد الأكل بساعة دون أي تأثير على السكر."], correct: 0, why: "الأكترابيد يبدأ مفعوله بعد نصف ساعة، لذا يجب الحقن والانتظار 30 دقيقة قبل البدء بالأكل." },
+        { q: "كيف يتم حساب مؤشر كتلة الجسم (BMI) لتحديد الحالة الصحية للعميل؟", options: ["قسمة الوزن بالكيلو جرام على الطول بالمتر المربع (الوزن / الطول^2).", "ضرب الوزن بالكيلو جرام في الطول بالم سنتيمتر ثم قسمة الناتج على مائة لضبط النسبة.", "قسمة الطول بالمتر على الوزن بالكيلو جرام مضافاً إليه معامل السن والنوع.", "قياس محيط الخصر وقسمته على إجمالي طول الجسم للحصول على النسبة المئوية للدهون."], correct: 0, why: "المعادلة العلمية المذكورة في الـ PDF هي قسمة الوزن بالكيلو على الطول بالمتر المربع." },
+        { q: "متى تعتبر حالة العميل 'سمنة مفرطة' ويجب تحويلها للطبيب (Refer) فوراً؟", options: ["إذا كان ناتج حساب مؤشر كتلة الجسم (BMI) أكبر من 30 في نتيجة الحساب النهائية.", "إذا كان ناتج حساب مؤشر كتلة الجسم (BMI) يتراوح ما بين 18.5 إلى 25 فقط.", "إذا كان ناتج حساب مؤشر كتلة الجسم (BMI) أقل من 18.5 بالضبط في نتيجة الحساب.", "إذا كان الشخص يمارس الرياضة 3 مرات أسبوعياً بغض النظر عن نتيجة الحساب لديه."], correct: 0, why: "لو طلع المؤشر أكثر من 30 تعتبر سمنة مفرطة ولا يتم التعامل معها صيدلانياً ويتم التحويل لطبيب." },
+        { q: "إذا كان العميل يستخدم جرعة 20 وحدة لانتوس يومياً، كم يوماً سيكفي القلم الواحد؟", options: ["سيكفي القلم لمدة 15 يوماً فقط، لأن القلم يحتوي على 300 وحدة أنسولين دولية.", "سيكفي القلم لمدة 30 يوماً كاملة (شهر واحد بالضبط) لأن سعة القلم 600 وحدة.", "سيكفي القلم لمدة 10 أيام فقط ويحتاج المريض 3 أقلام شهرياً لضمان الجرعة.", "سيكفي القلم لمدة 20 يوماً لأن القلم يحتوي على 400 وحدة أنسولين لانتوس مركّزة."], correct: 0, why: "القلم 3 مل يحتوي على 300 وحدة. 300 وحدة / 20 وحدة يومياً = 15 يوم." },
+        { q: "ما هو الإجراء الصحيح مع عميل يشتكي من احتقان بالحلق مع وجود بقع بيضاء واضحة؟", options: ["وصف مضاد حيوي مناسب لأن البقع البيضاء تعني وجود عدوى بكتيرية في الحلق.", "وصف أقراص استحلاب فقط وتجنب المضادات الحيوية تماماً في هذه الحالة لعدم الحاجة.", "نصيحة العميل بشرب سوائل مثلجة لتقليل الالتهاب والتورم في منطقة البقع البيضاء.", "إخبار العميل أنها عدوى فيروسية بسيطة وسوف تنتهي تلقائياً خلال يوم واحد فقط."], correct: 0, why: "البقع البيضاء دليل عدوي بكتيرية، ويتم وصف مضاد حيوي مع السؤال عن آخر مضاد استخدمه العميل." },
+        { q: "كيف يتم التعامل مع عميلة حامل في الشهر الثاني تعاني من رشح وصداع شديد؟", options: ["لا يتم وصف أي دواء في أول 3 شهور، وننصح بالراحة التامة وتناول فيتامين سي الطبيعي.", "وصف مضاد حيوي قوي وفوار للصداع فوراً لتقليل الأعراض بشكل سريع وعاجل.", "وصف دواء كولد كنترول لأنه آمن تماماً للحوامل في الشهور الثلاثة الأولى من الحمل.", "يمكن وصف سيفامول فوار 4 مرات يومياً دون الحاجة لاستشارة الطبيب المعالج للحالة."], correct: 0, why: "أول 3 شهور حمل يمنع وصف أدوية صيدلانياً، ونكتفي بالراحة والسوائل الدافئة لحين مراجعة الطبيب." },
+        { q: "ما هو الخطأ في إعطاء شراب '123' لطفل يبلغ من العمر 4 سنوات يعاني من الرشح؟", options: ["شراب 123 يستخدم فقط بداية من عمر 6 سنوات وما فوق وغير مناسب لعمر 4 سنوات.", "أنه يسبب نشاطاً زائداً وحركة مفرطة ويجب منعه تماماً لكل الأطفال في كل الأعمار.", "لا يوجد أي خطأ ويمكن إعطاؤه للطفل بجرعة معلقة كبيرة 3 مرات يومياً دون خوف.", "يجب خلط الشراب مع الحليب لضمان امتصاصه، وهذا السن لا يتحمل طعمه القوي."], correct: 0, why: "شراب 123 يستخدم من سن 6 سنوات، وللطفل 4 سنوات نوصف زيرتك شراب (5 سم مساءً)." },
+        { q: "عميل يعاني من احمرار بالعين وإحساس بوجود جسم غريب بدون إفرازات، ما التشخيص؟", options: ["غالباً جفاف في العين بسبب الشاشات أو العدسات، ويحتاج لقطرة مرطبة كبولي فريش.", "عدوى بكتيرية شديدة في العين وتحتاج لقطرة مضاد حيوي تحتوي على الكورتيزون فوراً.", "انسداد حاد في القناة الدمعية ويحتاج لتدخل جراحي فوري ولا تجدي معه القطرات نفعاً.", "حساسية موسمية حادة ناتجة عن الغبار، ويجب وصف قطرة تحتوي على 'نوفازولين' فقط."], correct: 0, why: "الاحمرار بدون إفرازات يعني جفاف (خاصة مع اللابتوب)، والحل قطرة مرطبة بانتظام." },
+        { q: "ما هي الطريقة الصحيحة لجدول تطعيم 'الروتا' (روتاريكس) للرضع للوقاية من النزلات؟", options: ["يؤخذ بالفم مرتين، الجرعة الأولى عند عمر شهرين، والثانية عند عمر 4 شهور فقط.", "يؤخذ حقنة عضل في الفخذ عند عمر 6 شهور وسنة كاملة من تاريخ الولادة للرضيع.", "يؤخذ بالفم 5 مرات متتالية كل أسبوع بداية من الشهر الثالث من عمر الطفل الرضيع.", "يؤخذ كـ نقط بالأنف عند الولادة مباشرة ولا يكرر مرة أخرى طوال عمر الطفل."], correct: 0, why: "تطعيم الروتا (روتاريكس) يؤخذ بالفم على جرعتين عند عمر شهرين و 4 شهور." },
+        { q: "لماذا يمنع مريض الضغط من استخدام أدوية البرد التي تحتوي على 'سودوإفدرين'؟", options: ["لأن مادة السودوإفدرين تسبب تضيق الأوعية مما يرفع ضغط الدم، والبديل هو كولد كنترول.", "لأنها تسبب النعاس الشديد الذي يؤدي لعدم انتظام ضربات القلب وهبوط حاد للمريض.", "لأنها تتفاعل مع أدوية الضغط وتمنع امتصاصها تماماً في الجهاز الهضمي والأمعاء.", "لأنها تسبب إسهالاً مزمناً لمرضى الضغط وتؤدي لفقدان الأملاح المعدنية الحيوية."], correct: 0, why: "السودوإفدرين يرفع الضغط، لذا يمنع لمرضى الضغط ونستخدم بدائل آمنة مثل كولد كنترول." },
+        { q: "ما هي الجرعة الصحيحة والمناسبة من شراب 'زيرتك' لطفل يبلغ من العمر 5 سنوات؟", options: ["الجرعة هي 5 سم مرة واحدة مساءً (أو 10 نقط في حالة استخدام نقط زيرتك).", "الجرعة هي 10 سم مرتين يومياً (صباحاً ومساءً) لضمان الفعالية القصوى للدواء.", "يمنع تماماً استخدام الزيرتك قبل سن 12 سنة ويستبدل بمواد عشبية طبيعية فقط.", "الجرعة هي معلقة كبيرة 3 مرات يومياً قبل الأكل بنصف ساعة كاملة بانتظام."], correct: 0, why: "جرعة الزيرتك لسن 5 سنوات هي 5 سم شراب مرة واحدة مساءً حسب التعليمات." },
+        { q: "هل دواء 'Sinupret' آمن لمرضى الكبد والكلى؟ وما هي جرعته المعتادة للكبار؟", options: ["آمن على مرضى الكبد والكلي، وجرعته هي قرص واحد كل 8 ساعات (3 مرات يومياً).", "غير آمن ويسبب مشاكل في تصفية السموم، وجرعته قرص واحد يومياً قبل النوم فقط.", "آمن فقط في حالة عدم وجود التهابات بالمعدة، وجرعته قرصين قبل وجبة الفطار.", "يستخدم لمرضى الكبد فقط ويمنع لمرضى الكلى، وجرعته نصف قرص مرتين يومياً."], correct: 0, why: "السينوبريت آمن للجميع وجرعته قرص كل 8 ساعات كما ورد في المادة العلمية." },
+        { q: "ما هو التصرف الصحيح مع مريض سكر يعاني من كحة ناشفة واستخدم شراب 'ميكو'؟", options: ["ميكو شراب للبلغم ولا يصلح للناشفة، ويجب استخدام دواء خالي من السكر كنوتوسيل.", "نطلب منه الاستمرار على ميكو لمدة أسبوع مع زيادة الجرعة لـ 5 مرات يومياً.", "نصف له شراب 'أوبلكس' لأنه يحتوي على نسبة عالية من السكر لزيادة طاقة المريض.", "نطلب منه التوقف عن أدوية السكر مؤقتاً حتى تنتهي أعراض الكحة تماماً لتجنب التداخل."], correct: 0, why: "ميكو لمذيب البلغم ولا يصلح للناشفة، ولمريض السكر نستخدم نوتوسيل (Sugar Free)." },
+        { q: "ما هو المعدل الطبيعي لتحليل السكر الصائم (8 ساعات) ولتحليل السكر التراكمي (HbA1c)؟", options: ["الصائم من 70 لـ 100، والتراكمي (HbA1c) يجب أن يكون أقل من 5.7 للشخص السليم.", "الصائم من 150 لـ 200، والتراكمي (HbA1c) يجب أن يكون حوالي 9.5 في كل الحالات.", "الصائم من 120 لـ 140، والتراكمي (HbA1c) يجب أن يكون 7 بالضبط دون زيادة أو نقصان.", "لا يوجد معدل طبيعي ثابت ويختلف جذرياً حسب الحالة الصحية والعمر والنشاط البدني."], correct: 0, why: "المعدل الطبيعي للصائم 70-100، والتراكمي (HbA1c) أقل من 5.7 حسب المعايير الطبية." },
+        { q: "ما هي مدة صلاحية قلم الأنسولين 'ترسيبا' وقلم 'Xultophy' بعد أول استخدام (الفتح)؟", options: ["الترسيبا 56 يوماً، وقلم Xultophy صالح لمدة 21 يوماً فقط من تاريخ الفتح.", "الترسيبا 10 أيام، وقلم Xultophy صالح لمدة 30 يوماً كاملة من تاريخ الفتح.", "كلاهما صالح لمدة 14 يوماً فقط ويجب التخلص منهما بعد ذلك فوراً لسلامة المريض.", "صلاحيتهما تنتهي فور خروجهما من الثلاجة حتى لو لم يتم استخدامهما أو فتحهما."], correct: 0, why: "صلاحية الترسيبا بعد الفتح 56 يوماً، والـ Xultophy مدة صلاحيته بعد الفتح 21 يوماً." },
+        { q: "ماذا يفعل المريض إذا نسي جرعة أقراص 'Rybelsus 14mg' وافتكرها في اليوم التالي؟", options: ["يأخذ الجرعة المعتادة في ميعادها المعتاد دون مضاعفة الجرعة نهائياً لتعويض النقص.", "يأخذ قرصين معاً لتعويض الجرعة الفائتة وضمان ثبات مستوى السكر في الدم.", "يجب التوقف عن الدواء لمدة أسبوع كامل ثم العودة بتركيز أقل (7 مجم) للتدرج.", "يأخذ جرعة فور تذكره ثم جرعة أخرى إضافية بعد 4 ساعات بالضبط لزيادة المفعول."], correct: 0, why: "القاعدة الطبية هي أخذ الجرعة المعتادة دون مضاعفة في حالة نسيان جرعة اليوم." },
+        { q: "ما هي جرعة أقراص 'إيوكاربون' (الفحم) عند استخدامها كملين لحالات الإمساك الشديد؟", options: ["تستخدم بجرعة أربعة أقراص مرة واحدة مع شرب كميات كبيرة من الماء والألياف.", "تستخدم بجرعة نصف قرص كل 48 ساعة فقط لتجنب حدوث تقلصات شديدة بالمعدة.", "يمنع تماماً استخدامها كملين وتستخدم فقط لامتصاص الغازات بجرعة قرص واحد فقط.", "تؤخذ 10 أقراص يومياً مقسمة على جرعات صغيرة كل ساعتين على مدار اليوم."], correct: 0, why: "الملين بجرعة 4 أقراص مرة واحدة مع نصائح شرب الماء الكثير وتناول الخضروات." },
+        { q: "ما هو الفرق في الجرعة والتركيز بين 'كلوفيرين' العادي وبين 'كلوفيرين SR'؟", options: ["العادي 135مجم (3 مرات)، أما SR 200مجم ممتد المفعول (مرتين) قبل الأكل بـ 15 دقيقة.", "العادي يؤخذ بعد الأكل، أما SR فيؤخذ قبل النوم فقط بجرعة 3 أقراص دفعة واحدة.", "كلاهما نفس التركيز والجرعة والفرق الوحيد هو بلد المنشأ والسعر التجاري فقط.", "SR يستخدم للأطفال فقط بجرعة معلقة، والعادي مخصص للكبار بجرعة أقراص صلبة."], correct: 0, why: "العادي 135مجم يؤخذ 3 مرات، والـ SR ممتد المفعول يؤخذ مرتين فقط قبل الأكل بـ 15 دقيقة." },
+        { q: "ما هو الإجراء المناسب لو طلب عميل فوار فواكه وهو يتناول أقراص 'كابوتين' للضغط؟", options: ["نستبدله بـ 'مالوكس' أكياس بعد الأكل، لأن فوار الفواكه لا يناسب مرضى الضغط.", "نعطيه فوار الفواكه فوراً فهو آمن تماماً ولا يتفاعل مع أدوية الضغط بأي شكل.", "نطلب منه خلط فوار الفواكه مع دواء الضغط في نصف كوب ماء لزيادة سرعة المفعول.", "نطلب منه التوقف عن دواء الضغط كابوتين لمدة يوم كامل قبل استخدام فوار الفواكه."], correct: 0, why: "فوار الفواكه غير مناسب لمرضى الضغط، والبديل هو أكياس مالوكس بعد الأكل مباشرة." }
+    ];
+
+    let current = 0; let score = 0; let userName = ""; let userPhone = "";
+
+    function startQuiz() {
+        userName = document.getElementById('user-n').value;
+        userPhone = document.getElementById('user-p').value;
+        if(!userName || !userPhone) return alert("الاسم ورقم الهاتف مطلوبين للمتابعة");
+        
+        // إخفاء المقدمة وإظهار الأسئلة
+        document.getElementById('step-0').style.display = 'none';
+        document.getElementById('step-1').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const data = database[current];
+        document.getElementById('q-text').innerText = data.q;
+        const grid = document.getElementById('ans-grid');
+        grid.innerHTML = '';
+        document.getElementById('why-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('p-bar').style.width = ((current+1)/database.length)*100 + "%";
+
+        data.options.forEach((opt, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'ans-node';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx, el) {
+        const data = database[current];
+        const all = document.querySelectorAll('.ans-node');
+        all.forEach(b => b.style.pointerEvents = 'none');
+
+        if(idx === data.correct) {
+            el.classList.add('is-correct'); score++;
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#8b0000', '#ffffff'] });
+        } else {
+            el.classList.add('is-wrong');
+            all[data.correct].classList.add('is-correct');
+        }
+
+        document.getElementById('why-text').innerText = data.why;
+        document.getElementById('why-box').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'flex';
+    }
+
+    function nextQuestion() {
+        current++;
+        if(current < database.length) {
+            loadQuestion();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    function finishQuiz() {
+        const result = `${score} من ${database.length}`;
+        alert(`تم الانتهاء! النتيجة: ${result}\nجاري تسجيل بياناتك...`);
+        
+        const payload = {
+            name: userName,
+            phone: userPhone,
+            result: result,
+            date: new Date().toLocaleString('ar-EG')
+        };
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(payload)
+        }).then(() => {
+            alert("تم تسجيل نتيجتك في جوجل شيت بنجاح!");
+            location.reload(); 
+        });
+    }
+</script>
+</body>
+</html>
